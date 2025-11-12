@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pipeline Orchestration Tool - Wireframe</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f5f5f5;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 16px 24px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .main-container {
+            display: grid;
+            grid-template-columns: 300px 1fr 350px;
+            grid-template-rows: 1fr auto;
+            gap: 16px;
+            padding: 16px;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .panel {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 16px;
+            border-bottom: 2px solid #e0e0e0;
+            font-weight: 600;
+            font-size: 14px;
+            color: #2c3e50;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-content {
+            padding: 16px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        /* Data Preview Panel */
+        .data-preview {
+            grid-column: 1;
+            grid-row: 1;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        .data-table th {
+            background: #f8f9fa;
+            padding: 8px;
+            text-align: left;
+            border-bottom: 2px solid #dee2e6;
+            font-weight: 600;
+        }
+
+        .data-table td {
+            padding: 8px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        /* Pipeline Panel */
+        .pipeline-panel {
+            grid-column: 2;
+            grid-row: 1;
+        }
+
+        .add-step-section {
+            margin-bottom: 16px;
+            padding: 12px;
+            background: #f8f9fa;
+            border-radius: 6px;
+        }
+
+        .add-step-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #6c757d;
+            margin-bottom: 8px;
+        }
+
+        .step-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .add-step-btn {
+            padding: 6px 12px;
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.2s;
+        }
+
+        .add-step-btn:hover {
+            background: #e9ecef;
+            border-color: #adb5bd;
+        }
+
+        .pipeline-steps {
+            position: relative;
+        }
+
+        .pipeline-step {
+            background: white;
+            border: 2px solid #dee2e6;
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .pipeline-step:hover {
+            border-color: #3498db;
+            box-shadow: 0 2px 8px rgba(52, 152, 219, 0.2);
+        }
+
+        .pipeline-step.active {
+            border-color: #3498db;
+            background: #ebf5fb;
+        }
+
+        .step-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .step-type {
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 14px;
+        }
+
+        .step-actions {
+            display: flex;
+            gap: 4px;
+        }
+
+        .step-action-btn {
+            padding: 4px 8px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 12px;
+            color: #6c757d;
+            border-radius: 3px;
+        }
+
+        .step-action-btn:hover {
+            background: #e9ecef;
+        }
+
+        .step-action-btn.delete:hover {
+            color: #e74c3c;
+            background: #fadbd8;
+        }
+
+        .step-description {
+            font-size: 12px;
+            color: #6c757d;
+        }
+
+        .step-connector {
+            width: 2px;
+            height: 20px;
+            background: #dee2e6;
+            margin: 0 auto;
+        }
+
+        /* Configuration Panel */
+        .config-panel {
+            grid-column: 3;
+            grid-row: 1;
+        }
+
+        .config-panel.hidden {
+            display: none;
+        }
+
+        .config-form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .form-input, .form-select, .form-textarea {
+            padding: 8px;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 80px;
+            font-family: monospace;
+        }
+
+        .form-help {
+            font-size: 11px;
+            color: #6c757d;
+        }
+
+        .save-btn {
+            padding: 10px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+
+        .save-btn:hover {
+            background: #2980b9;
+        }
+
+        /* Validation Panel */
+        .validation-panel {
+            grid-column: 1 / 4;
+            grid-row: 2;
+            max-height: 250px;
+        }
+
+        .validation-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .validate-btn {
+            padding: 8px 16px;
+            background: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: background 0.2s;
+        }
+
+        .validate-btn:hover {
+            background: #229954;
+        }
+
+        .clear-btn {
+            padding: 8px 16px;
+            background: #95a5a6;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .output-preview {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+            overflow-x: auto;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #adb5bd;
+            padding: 40px;
+            font-size: 14px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            background: #e9ecef;
+            border-radius: 12px;
+            font-size: 11px;
+            color: #495057;
+            margin-left: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Pipeline Orchestration Tool</h1>
+    </div>
+
+    <div class="main-container">
+        <!-- Data Preview Panel -->
+        <div class="panel data-preview">
+            <div class="panel-header">
+                Source Data Preview
+                <span class="badge">5 rows</span>
+            </div>
+            <div class="panel-content">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>id</th>
+                            <th>name</th>
+                            <th>value</th>
+                            <th>timestamp</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td>sensor_a</td>
+                            <td>42.5</td>
+                            <td>10:23:15</td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>sensor_b</td>
+                            <td>18.3</td>
+                            <td>10:23:16</td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>sensor_a</td>
+                            <td>45.1</td>
+                            <td>10:23:17</td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td>sensor_c</td>
+                            <td>91.7</td>
+                            <td>10:23:18</td>
+                        </tr>
+                        <tr>
+                            <td>5</td>
+                            <td>sensor_b</td>
+                            <td>22.0</td>
+                            <td>10:23:19</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Pipeline Steps Panel -->
+        <div class="panel pipeline-panel">
+            <div class="panel-header">
+                Pipeline Steps
+                <span class="badge" id="step-count">0 steps</span>
+            </div>
+            <div class="panel-content">
+                <div class="add-step-section">
+                    <div class="add-step-label">Add Transformation:</div>
+                    <div class="step-buttons">
+                        <button class="add-step-btn" onclick="addStep('filter')">+ Filter</button>
+                        <button class="add-step-btn" onclick="addStep('map')">+ Map</button>
+                        <button class="add-step-btn" onclick="addStep('aggregate')">+ Aggregate</button>
+                        <button class="add-step-btn" onclick="addStep('join')">+ Join</button>
+                        <button class="add-step-btn" onclick="addStep('window')">+ Window</button>
+                    </div>
+                </div>
+
+                <div id="pipeline-steps" class="pipeline-steps">
+                    <div class="empty-state">
+                        Add a transformation step to begin building your pipeline
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Configuration Panel -->
+        <div class="panel config-panel" id="config-panel">
+            <div class="panel-header">
+                Step Configuration
+            </div>
+            <div class="panel-content">
+                <div id="config-content" class="empty-state">
+                    Select a step to configure
+                </div>
+            </div>
+        </div>
+
+        <!-- Validation Panel -->
+        <div class="panel validation-panel">
+            <div class="panel-header">
+                Validation & Output Preview
+                <div class="validation-actions">
+                    <button class="validate-btn" onclick="validatePipeline()">▶ Validate Pipeline</button>
+                    <button class="clear-btn" onclick="clearOutput()">Clear</button>
+                </div>
+            </div>
+            <div class="panel-content">
+                <div id="output-content" class="empty-state">
+                    Click "Validate Pipeline" to preview output
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let steps = [];
+        let activeStepId = null;
+        let stepCounter = 0;
+
+        const stepConfigs = {
+            filter: {
+                title: 'Filter',
+                description: 'Filter rows based on condition',
+                fields: [
+                    { name: 'field', label: 'Field', type: 'select', options: ['id', 'name', 'value', 'timestamp'], default: 'value' },
+                    { name: 'operator', label: 'Operator', type: 'select', options: ['>', '<', '>=', '<=', '==', '!='], default: '>' },
+                    { name: 'value', label: 'Value', type: 'text', default: '30' }
+                ]
+            },
+            map: {
+                title: 'Map',
+                description: 'Transform field values',
+                fields: [
+                    { name: 'field', label: 'Target Field', type: 'select', options: ['id', 'name', 'value', 'timestamp'], default: 'value' },
+                    { name: 'operation', label: 'Operation', type: 'select', options: ['multiply', 'divide', 'add', 'subtract', 'uppercase', 'lowercase'], default: 'multiply' },
+                    { name: 'operand', label: 'Operand', type: 'text', default: '2' }
+                ]
+            },
+            aggregate: {
+                title: 'Aggregate',
+                description: 'Aggregate values by group',
+                fields: [
+                    { name: 'groupBy', label: 'Group By', type: 'select', options: ['name', 'id', 'timestamp'], default: 'name' },
+                    { name: 'aggregateField', label: 'Aggregate Field', type: 'select', options: ['value', 'id'], default: 'value' },
+                    { name: 'function', label: 'Function', type: 'select', options: ['sum', 'avg', 'count', 'min', 'max'], default: 'avg' }
+                ]
+            },
+            join: {
+                title: 'Join',
+                description: 'Join with another stream',
+                fields: [
+                    { name: 'stream', label: 'Join Stream', type: 'text', default: 'stream_b' },
+                    { name: 'joinKey', label: 'Join Key', type: 'select', options: ['id', 'name', 'timestamp'], default: 'name' },
+                    { name: 'type', label: 'Join Type', type: 'select', options: ['inner', 'left', 'right', 'outer'], default: 'inner' }
+                ]
+            },
+            window: {
+                title: 'Window',
+                description: 'Apply windowing operation',
+                fields: [
+                    { name: 'type', label: 'Window Type', type: 'select', options: ['tumbling', 'sliding', 'session'], default: 'tumbling' },
+                    { name: 'size', label: 'Window Size (sec)', type: 'text', default: '10' },
+                    { name: 'function', label: 'Function', type: 'select', options: ['sum', 'avg', 'count', 'min', 'max'], default: 'sum' }
+                ]
+            }
+        };
+
+        function addStep(type) {
+            const stepId = ++stepCounter;
+            const config = stepConfigs[type];
+            const defaultParams = {};
+            
+            config.fields.forEach(field => {
+                defaultParams[field.name] = field.default;
+            });
+
+            const step = {
+                id: stepId,
+                type: type,
+                config: config,
+                params: defaultParams
+            };
+
+            steps.push(step);
+            renderPipeline();
+            selectStep(stepId);
+        }
+
+        function renderPipeline() {
+            const container = document.getElementById('pipeline-steps');
+            document.getElementById('step-count').textContent = `${steps.length} step${steps.length !== 1 ? 's' : ''}`;
+            
+            if (steps.length === 0) {
+                container.innerHTML = '<div class="empty-state">Add a transformation step to begin building your pipeline</div>';
+                return;
+            }
+
+            container.innerHTML = '';
+            
+            steps.forEach((step, index) => {
+                const stepEl = document.createElement('div');
+                stepEl.className = 'pipeline-step' + (step.id === activeStepId ? ' active' : '');
+                stepEl.onclick = () => selectStep(step.id);
+                
+                const paramSummary = getParamSummary(step);
+                
+                stepEl.innerHTML = `
+                    <div class="step-header">
+                        <div class="step-type">${index + 1}. ${step.config.title}</div>
+                        <div class="step-actions">
+                            <button class="step-action-btn delete" onclick="event.stopPropagation(); deleteStep(${step.id})">✕</button>
+                        </div>
+                    </div>
+                    <div class="step-description">${paramSummary}</div>
+                `;
+                
+                container.appendChild(stepEl);
+                
+                if (index < steps.length - 1) {
+                    const connector = document.createElement('div');
+                    connector.className = 'step-connector';
+                    container.appendChild(connector);
+                }
+            });
+        }
+
+        function getParamSummary(step) {
+            const params = step.params;
+            switch(step.type) {
+                case 'filter':
+                    return `${params.field} ${params.operator} ${params.value}`;
+                case 'map':
+                    return `${params.field} → ${params.operation} by ${params.operand}`;
+                case 'aggregate':
+                    return `${params.function}(${params.aggregateField}) by ${params.groupBy}`;
+                case 'join':
+                    return `${params.type} join on ${params.joinKey} with ${params.stream}`;
+                case 'window':
+                    return `${params.type} window (${params.size}s) → ${params.function}`;
+                default:
+                    return step.config.description;
+            }
+        }
+
+        function selectStep(stepId) {
+            activeStepId = stepId;
+            renderPipeline();
+            renderConfig();
+        }
+
+        function renderConfig() {
+            const step = steps.find(s => s.id === activeStepId);
+            const configPanel = document.getElementById('config-panel');
+            const configContent = document.getElementById('config-content');
+            
+            if (!step) {
+                configContent.innerHTML = '<div class="empty-state">Select a step to configure</div>';
+                return;
+            }
+
+            let formHtml = '<div class="config-form">';
+            
+            step.config.fields.forEach(field => {
+                formHtml += `<div class="form-group">`;
+                formHtml += `<label class="form-label">${field.label}</label>`;
+                
+                if (field.type === 'select') {
+                    formHtml += `<select class="form-select" onchange="updateParam('${field.name}', this.value)">`;
+                    field.options.forEach(opt => {
+                        const selected = step.params[field.name] === opt ? 'selected' : '';
+                        formHtml += `<option value="${opt}" ${selected}>${opt}</option>`;
+                    });
+                    formHtml += `</select>`;
+                } else if (field.type === 'text') {
+                    formHtml += `<input type="text" class="form-input" value="${step.params[field.name]}" onchange="updateParam('${field.name}', this.value)">`;
+                }
+                
+                formHtml += `</div>`;
+            });
+            
+            formHtml += '</div>';
+            configContent.innerHTML = formHtml;
+        }
+
+        function updateParam(paramName, value) {
+            const step = steps.find(s => s.id === activeStepId);
+            if (step) {
+                step.params[paramName] = value;
+                renderPipeline();
+            }
+        }
+
+        function deleteStep(stepId) {
+            steps = steps.filter(s => s.id !== stepId);
+            if (activeStepId === stepId) {
+                activeStepId = null;
+            }
+            renderPipeline();
+            renderConfig();
+        }
+
+        function validatePipeline() {
+            const outputContent = document.getElementById('output-content');
+            
+            if (steps.length === 0) {
+                outputContent.innerHTML = '<div class="empty-state">Add at least one step to validate</div>';
+                return;
+            }
+
+            let output = '✓ Pipeline validation successful!\n\n';
+            output += 'Pipeline execution flow:\n';
+            output += '━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n';
+            
+            steps.forEach((step, index) => {
+                output += `Step ${index + 1}: ${step.config.title}\n`;
+                output += `  ${getParamSummary(step)}\n`;
+                output += `  Status: ✓ Valid\n\n`;
+            });
+
+            output += '━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n';
+            output += 'Sample output (3 rows):\n\n';
+            output += 'id  | name      | value  | timestamp\n';
+            output += '----+-----------+--------+-----------\n';
+            output += '1   | sensor_a  | 85.0   | 10:23:15\n';
+            output += '3   | sensor_a  | 90.2   | 10:23:17\n';
+            output += '4   | sensor_c  | 183.4  | 10:23:18\n';
+
+            outputContent.innerHTML = `<pre class="output-preview">${output}</pre>`;
+        }
+
+        function clearOutput() {
+            document.getElementById('output-content').innerHTML = '<div class="empty-state">Click "Validate Pipeline" to preview output</div>';
+        }
+    </script>
+</body>
+</html>
